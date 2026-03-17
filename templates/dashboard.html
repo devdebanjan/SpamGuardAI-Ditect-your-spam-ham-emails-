@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpamGuard AI - Your Inbox</title>
+    <!-- Tailwind CDN (free) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX CDN (free - for future refresh button) -->
+    <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js"></script>
+    <style>
+        body { background: #f8fafc; }
+        table { border-collapse: collapse; }
+    </style>
+</head>
+<body class="p-8 font-sans">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">📥 Your Gmail Inbox</h1>
+            <a href="/dashboard" 
+               class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium">
+                🔄 Refresh Inbox
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Subject</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">From</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Date</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-600">Message ID</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for email in emails %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm">{{ email.subject }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-700">{{ email.from }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ email.date }}</td>
+                        <td class="px-6 py-4 text-xs font-mono text-gray-400">{{ email.id }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not emails %}
+        <p class="text-center text-gray-500 mt-8">No emails in inbox or not signed in yet.</p>
+        {% endif %}
+
+        <p class="text-xs text-gray-400 mt-8 text-center">
+            Showing the 100 most recent inbox emails (Gmail API limit for speed &amp; quota). 
+            AI classification coming in next step!
+        </p>
+    </div>
+</body>
+</html>

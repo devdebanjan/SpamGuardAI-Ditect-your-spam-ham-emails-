@@ -1,0 +1,59 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse, HTMLResponse
+from fastapi.templating import Jinja2Templates
+import google_auth_oauthlib.flow
+from googleapiclient.discovery import build
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+app = FastAPI(title="SpamGuard AI")
+templates = Jinja2Templates(directory="templates")
+
+user_tokens = {}
+
+@app.get("/login")
+def login():
+    try:
+        flow = google_auth_oauthlib.flow.Flow.from_client_secrets_file(
+            "credentials.json",
+            scopes=["https://mail.google.com/"],
+            redirect_uri="http://127.0.0.1:8000/auth/callback"
+        )
+        auth_url, _ = flow.authorization_url(access_type="offline", include_granted_scopes="true")
+        return RedirectResponse(auth_url)
+    except Exception as e:
+        error_msg = f"""
+        <h2 style="color:red">🚨 Login Error</h2>
+        <p><b>Error:</b> {str(e)}</p>
+        <p><b>Tip:</b> Check credentials.json exists + redirect URI added in Google Console</p>
+        <a href="/login">Try Again</a>
+        """
+        return HTMLResponse(content=error_msg)
+
+@app.get("/auth/callback")
+def callback(code: str = None):
+    if not code:
+        return {"error": "No code received from Google"}
+    try:
+        flow = google_auth_oauthlib.flow.Flow.from_client_secrets_file(
+            "credentials.json",
+            scopes=["https://mail.google.com/"],
+            redirect_uri="http://127.0.0.1:8000/auth/callback"
+        )
+        flow.fetch_token(code=code)
+        user_tokens["current"] = flow.credentials
+        return RedirectResponse("/dashboard")
+    except Exception as e:
+        return {"error": str(e)}
+
+# (Your old dashboard route stays the same - no change needed)
+@app.get("/dashboard")
+def dashboard(request: Request):
+    creds = user_tokens.get("current")
+    if not creds:
+        return RedirectResponse("/login")
+    
+    # ... (keep the rest of your fetch_inbox_emails and template code exactly as before)
+    # Just paste your old dashboard code here if you want - no changes
+    pass   # ← replace this with your previous dashboard code
